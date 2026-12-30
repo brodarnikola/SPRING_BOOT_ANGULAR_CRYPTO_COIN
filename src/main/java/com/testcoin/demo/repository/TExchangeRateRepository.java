@@ -10,5 +10,5 @@ import java.util.List;
 
 public interface TExchangeRateRepository extends JpaRepository<TExchangeRate, Integer> {
     List<TExchangeRate> findByExcRateDateBetween(LocalDate from, LocalDate to); // Fet
-    Page<TExchangeRate> findAllByExcRateDateBetween(LocalDate dateFrom, LocalDate dateTo, Pageable pageable);
+    Page<TExchangeRate> findAllByExcRateDateBetweenOrderByExcRateDateDesc(LocalDate dateFrom, LocalDate dateTo, Pageable pageable);
 }
