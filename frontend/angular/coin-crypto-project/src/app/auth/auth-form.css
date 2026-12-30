@@ -1,0 +1,57 @@
+.auth-form {
+  max-width: 360px;
+  margin: 60px auto;
+  padding: 24px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+  margin-top: 0;
+  color: #2c3e50;
+  font-size: 24px;
+}
+
+label {
+  display: block;
+  margin-top: 16px;
+}
+
+input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+  padding: 10px;
+  border: 1px solid #8a9499;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  margin-top: 24px;
+  padding: 12px;
+  border: 0;
+  border-radius: 5px;
+  background-color: #1f6391;
+  color: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.hint {
+  margin: 4px 0 0;
+  color: #56636a;
+  font-size: 14px;
+}
+
+.error {
+  margin: 4px 0 0;
+  color: #b3261e;
+}
