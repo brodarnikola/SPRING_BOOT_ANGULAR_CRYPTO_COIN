@@ -5,19 +5,25 @@ import com.testcoin.demo.service.ExchangeRateService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.util.Set;
 
 @RestController
 @RequestMapping("/api/coin")
 public class ExchangeRateController {
 
-    private ExchangeRateService exchangeRateService;
+    private static final int MAX_PAGE_SIZE = 100;
+
+    private final ExchangeRateService exchangeRateService;
 
     public ExchangeRateController(
                                 ExchangeRateService exchangeRateServiceParam) {
@@ -25,20 +31,47 @@ public class ExchangeRateController {
     }
 
     @GetMapping("/exchange-rates")
-    public ResponseEntity<Set<TExchangeRate>> getExchangeRates(@RequestParam String dateFrom, @RequestParam String dateTo) {
+    public ResponseEntity<Set<TExchangeRate>> getExchangeRates(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo) {
+
+        validateDateRange(dateFrom, dateTo);
         Set<TExchangeRate> exchangeRates = exchangeRateService.getExchangeRates(dateFrom, dateTo);
         return ResponseEntity.ok(exchangeRates);
     }
 
     @GetMapping("/exchange-rates-paginated")
     public ResponseEntity<Page<TExchangeRate>> getPaginatedExchangeRates(
-            @RequestParam String dateFrom,
-            @RequestParam String dateTo,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo,
             @RequestParam int page,
             @RequestParam int size) {
+
+        validateDateRange(dateFrom, dateTo);
+        validatePage(page, size);
 
         Pageable pageable = PageRequest.of(page, size);
         Page<TExchangeRate> paginatedRates = exchangeRateService.getPaginatedExchangeRates(dateFrom, dateTo, pageable);
         return ResponseEntity.ok(paginatedRates);
+    }
+
+    private static void validateDateRange(LocalDate dateFrom, LocalDate dateTo) {
+        if (dateFrom.isAfter(dateTo)) {
+            throw badRequest("dateFrom must not be after dateTo.");
+        }
+    }
+
+    private static void validatePage(int page, int size) {
+        if (size < 1 || size > MAX_PAGE_SIZE) {
+            throw badRequest("size must be between 1 and " + MAX_PAGE_SIZE + ".");
+        }
+        // The database offset (page * size) has to fit in an int.
+        if (page < 0 || (long) page * size > Integer.MAX_VALUE) {
+            throw badRequest("page is out of range.");
+        }
+    }
+
+    private static ResponseStatusException badRequest(String message) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
     }
 }

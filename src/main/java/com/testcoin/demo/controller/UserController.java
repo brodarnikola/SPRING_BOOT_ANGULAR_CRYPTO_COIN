@@ -3,8 +3,10 @@ package com.testcoin.demo.controller;
 import com.testcoin.demo.model.TUser;
 import com.testcoin.demo.repository.TUserRepository;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
 
@@ -28,6 +30,6 @@ public class UserController {
     public ResponseEntity<TUser> getUser(@PathVariable int id) {
         Optional<TUser> user = tUserRepository.findById(id); // Retrieve from database
         return user.map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User " + id + " was not found."));
     }
 }

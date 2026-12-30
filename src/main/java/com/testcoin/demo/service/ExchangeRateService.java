@@ -1,6 +1,5 @@
 package com.testcoin.demo.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -18,23 +17,20 @@ import java.util.stream.Collectors;
 @Service
 public class ExchangeRateService {
 
-    @Autowired
-    private TExchangeRateRepository tExchangeRateRepository;
+    private final TExchangeRateRepository tExchangeRateRepository;
 
-    public Set<TExchangeRate> getExchangeRates(String dateFrom, String dateTo) {
-        LocalDate from = LocalDate.parse(dateFrom);
-        LocalDate to = LocalDate.parse(dateTo);
-        Set<TExchangeRate> exchangeRates = new HashSet<>(tExchangeRateRepository.findByExcRateDateBetween(from, to));
+    public ExchangeRateService(TExchangeRateRepository tExchangeRateRepository) {
+        this.tExchangeRateRepository = tExchangeRateRepository;
+    }
+
+    public Set<TExchangeRate> getExchangeRates(LocalDate dateFrom, LocalDate dateTo) {
+        Set<TExchangeRate> exchangeRates = new HashSet<>(tExchangeRateRepository.findByExcRateDateBetween(dateFrom, dateTo));
         return exchangeRates.stream()
                 .sorted(Comparator.comparing(TExchangeRate::getExcRateDate).reversed())
                 .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
-    public Page<TExchangeRate> getPaginatedExchangeRates(String dateFrom, String dateTo, Pageable pageable) {
-
-        LocalDate startDate = LocalDate.parse(dateFrom);
-        LocalDate endDate = LocalDate.parse(dateTo);
-
-        return tExchangeRateRepository.findAllByExcRateDateBetweenOrderByExcRateDateDesc(startDate, endDate, pageable);
+    public Page<TExchangeRate> getPaginatedExchangeRates(LocalDate dateFrom, LocalDate dateTo, Pageable pageable) {
+        return tExchangeRateRepository.findAllByExcRateDateBetweenOrderByExcRateDateDesc(dateFrom, dateTo, pageable);
     }
 }

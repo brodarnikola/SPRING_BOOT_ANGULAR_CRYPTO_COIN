@@ -21,8 +21,8 @@ class ExchangeRateServiceTest {
 
     @Test
     void paginatedRatesAreNewestFirstAcrossPages() {
-        String from = LocalDate.now().minusYears(1).toString();
-        String to = LocalDate.now().toString();
+        LocalDate from = LocalDate.now().minusYears(1);
+        LocalDate to = LocalDate.now();
 
         List<LocalDate> dates = new ArrayList<>();
         for (int page = 0; page < 2; page++) {
