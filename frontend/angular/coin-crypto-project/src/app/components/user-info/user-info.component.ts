@@ -5,7 +5,8 @@ import { WalletService } from '../../services/wallet.service';
 import { User } from '../../model/user';
 import { Wallet } from '../../model/wallet'; // Assuming you have a Wallet model
 import { CommonModule } from '@angular/common';
-import { WalletDetailsResponse } from '../../model/walletDetailsResponse';
+import { EMPTY, catchError, forkJoin, switchMap } from 'rxjs';
+import { errorMessage } from '../../auth/error-message';
 
 @Component({
   selector: 'app-user-info', 
@@ -20,45 +21,31 @@ export class UserInfoComponent implements OnInit {
   totalWorth: number = 0;
   lastPurchase: Wallet | undefined;
 
-  constructor(private route: ActivatedRoute, private walletService: WalletService, private userService: UserService) {
+  error = '';
 
-   }
+  constructor(private route: ActivatedRoute, private walletService: WalletService, private userService: UserService) { }
 
-  ngOnInit(): void { 
-    this.route.paramMap.subscribe(params => {
-      const userId = +params.get('id')!;
-      this.userService.getUser(userId).subscribe(
-        (data: User) => {
-          console.log('Fetched user data:', data);  
-          this.user = data;
-          this.fetchWallets(userId);
-          this.fetchWalletDetails(userId);
-        }, 
-        (error) => console.error('Error fetching user data', error)
-      );
+  /** Shows the user from the route, or the logged-in user when the route has no ID. */
+  ngOnInit(): void {
+    this.route.paramMap.pipe(
+      switchMap(params => {
+        this.user = undefined;
+        this.error = '';
+        const id = params.get('id');
+        return forkJoin(id === null
+          ? { user: this.userService.getCurrentUser(), details: this.walletService.getCurrentUserWalletDetails() }
+          : { user: this.userService.getUser(+id), details: this.walletService.getWalletDetails(+id) }
+        ).pipe(catchError(error => {
+          this.error = errorMessage(error);
+          return EMPTY;
+        }));
+      })
+    ).subscribe(({ user, details }) => {
+      this.user = user;
+      this.wallets = details.wallets.sort((a, b) => new Date(b.countTimeStamp).getTime() - new Date(a.countTimeStamp).getTime());
+      this.totalWorth = details.totalWorth;
+      this.lastPurchase = details.lastPurchase ?? undefined;
     });
-  }
-  
-  fetchWallets(userId: number): void {
-    this.walletService.getWallets(userId).subscribe(
-      (data: Wallet[]) => {
-        console.log('Fetched wallet data:', data); 
-        this.wallets = data;
-      },
-      (error) => console.error('Error fetching wallet data', error)
-    );
-  }
-
-  fetchWalletDetails(userId: number): void {
-    this.walletService.getWalletDetails(userId).subscribe(
-      (data: WalletDetailsResponse) => {
-        console.log('Fetched wallet details:', data);
-        this.wallets = data.wallets.sort((a, b) => new Date(b.countTimeStamp).getTime() - new Date(a.countTimeStamp).getTime());
-        this.totalWorth = data.totalWorth;
-        this.lastPurchase = data.lastPurchase;
-      },
-      (error) => console.error('Error fetching wallet details', error)
-    );
   }
 
 }

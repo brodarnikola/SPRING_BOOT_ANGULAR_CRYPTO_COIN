@@ -65,11 +65,12 @@ These apply to new code and to code you are already changing. Some existing clas
 - Store passwords only as BCrypt hashes. Declare one `PasswordEncoder` bean that returns `new BCryptPasswordEncoder()`, call `encode` before saving and `matches` to check. Never compare hashes with `equals`, because each hash has its own salt.
 - Never log a password or return it, or its hash, in a response. BCrypt uses at most 72 bytes, so reject longer passwords.
 - Test each protected endpoint without a login (401), with the wrong user or role (403) and with the right one.
-- Login exists, but `SecurityConfig` still permits every request, so any new endpoint is public. Until that changes, tell the user this when adding an endpoint.
+- `SecurityConfig` requires a login for everything except `/api/coin/auth/**`. Endpoints that accept a user ID are for admins; for the user's own data, add a `/me` endpoint and read the ID with `CurrentUser.id(jwt)`.
+- Add every new endpoint to `ApiAccessTest`.
 
 ## 10. Rate limiting
 
-- Limit the public API to 40 requests per minute per key. The key is the user's ID from the access token, or the client address if there is no login.
+- Limit the public API to 40 requests per minute per key. The key is the user's ID from the access token, or the client address if there is no login. Requests to `/api/coin/auth/**` and requests with an invalid token always count for the address.
 - Over the limit, return 429 as `ProblemDetail` with a `Retry-After` header.
 - This limit protects against overload and scraping, not password guessing. Keep the stricter `LoginAttemptLimiter` on login as well, and never replace it with the general limit.
 - Never take the client address from `X-Forwarded-For` unless a trusted proxy sets it, because a client can fake that header to get a new key.

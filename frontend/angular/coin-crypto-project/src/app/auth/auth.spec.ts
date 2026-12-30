@@ -173,7 +173,7 @@ describe('Login', () => {
 
       for (const url of ['/', '/user-info/1', '/user-info/7']) {
         await harness.navigateByUrl(url);
-        expect(router.url).toBe('/user-info/7');
+        expect(router.url).toBe('/my-wallet');
       }
     });
 
@@ -185,6 +185,43 @@ describe('Login', () => {
         await harness.navigateByUrl(url);
         expect(router.url).toBe(url);
       }
+    });
+  });
+
+  describe('wallet page', () => {
+    const API = `${environment.apiUrl}/api/coin`;
+    const user = { id: 7, fullName: 'Ana Test', address: '', city: '', postal: '' };
+    const details = { wallets: [], totalWorth: 0, lastPurchase: null };
+
+    it('should load the own wallet without sending an ID', async () => {
+      await logIn(7, 'USER');
+      const harness = await RouterTestingHarness.create('/my-wallet');
+      http.expectOne(`${API}/users/me`).flush(user);
+      http.expectOne(`${API}/wallets/me/details`).flush(details);
+      harness.detectChanges();
+
+      expect(harness.routeNativeElement!.textContent).toContain('Ana Test');
+    });
+
+    it('should load the selected wallet for an admin', async () => {
+      await logIn(1, 'ADMIN');
+      const harness = await RouterTestingHarness.create('/user-info/7');
+      http.expectOne(`${API}/users/7`).flush(user);
+      http.expectOne(`${API}/wallets/details?idUser=7`).flush(details);
+      harness.detectChanges();
+
+      expect(harness.routeNativeElement!.textContent).toContain('Ana Test');
+    });
+
+    it('should show why loading failed', async () => {
+      await logIn(7, 'USER');
+      const harness = await RouterTestingHarness.create('/my-wallet');
+      http.expectOne(`${API}/users/me`)
+        .flush({ detail: 'Too many requests. Try again in 20 seconds.' }, { status: 429, statusText: 'Too Many Requests' });
+      harness.detectChanges();
+
+      expect(harness.routeNativeElement!.querySelector('[role=alert]')!.textContent).toContain('Try again in 20 seconds.');
+      http.expectNone(`${AUTH_URL}/refresh`);
     });
   });
 

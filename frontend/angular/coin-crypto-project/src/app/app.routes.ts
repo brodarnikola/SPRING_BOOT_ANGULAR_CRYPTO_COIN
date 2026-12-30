@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminGuard, loggedInGuard, ownWalletGuard } from './auth/auth.guards';
+import { adminGuard, loggedInGuard } from './auth/auth.guards';
 import { ExchangeRateAnalyticsComponent } from './components/exchange-rate-analytics/exchange-rate-analytics.component';
 import { LoginComponent } from './components/login/login.component';
 import { RegisterComponent } from './components/register/register.component';
@@ -10,6 +10,7 @@ export const routes: Routes = [
     {path: 'login', component: LoginComponent},
     {path: 'register', component: RegisterComponent},
     {path: '', component: UserListComponent, pathMatch: 'full', canActivate: [adminGuard]},
-    {path: 'user-info/:id', component: UserInfoComponent, canActivate: [ownWalletGuard]},
+    {path: 'user-info/:id', component: UserInfoComponent, canActivate: [adminGuard]},
+    {path: 'my-wallet', component: UserInfoComponent, canActivate: [loggedInGuard]},
     {path: 'exchange-rates', component: ExchangeRateAnalyticsComponent, canActivate: [loggedInGuard]}
 ];

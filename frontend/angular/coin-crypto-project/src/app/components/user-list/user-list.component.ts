@@ -3,6 +3,7 @@ import { UserService } from '../../services/user.service';
 import { Router } from '@angular/router';
 import { User } from '../../model/user';
 import { CommonModule } from '@angular/common';
+import { errorMessage } from '../../auth/error-message';
 import { ExchangeRateAnalyticsComponent } from '../exchange-rate-analytics/exchange-rate-analytics.component';
 
 
@@ -16,11 +17,14 @@ import { ExchangeRateAnalyticsComponent } from '../exchange-rate-analytics/excha
 export class UserListComponent implements OnInit {
   users: User[] = []; // Adjust the type based on your User model
 
+  error = '';
+
   constructor(private userService: UserService, private router: Router) {}
 
   ngOnInit(): void {
-    this.userService.getAllUsers().subscribe((data: User[]) => {
-      this.users = data;
+    this.userService.getAllUsers().subscribe({
+      next: (data: User[]) => this.users = data,
+      error: error => this.error = errorMessage(error)
     });
   }
 

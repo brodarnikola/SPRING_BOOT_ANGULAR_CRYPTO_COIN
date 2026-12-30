@@ -30,7 +30,10 @@ From `frontend/angular/coin-crypto-project`:
 - Spring `page` parameters start at 0; page numbers shown to users start at 1.
 - `src/main.ts` bootstraps the web app and holds its providers. `app.module.ts` and `app.config.ts` are unused.
 - Login is under `/api/coin/auth`: a JWT access token in the response and a rotating refresh token in an HttpOnly cookie. Using an old refresh token ends that login session.
-- `SecurityConfig` still permits every request, but a request with an invalid or expired access token gets a 401 on any endpoint, including `/auth/refresh`. Don't send an `Authorization` header to `/auth/*`.
+- Everything except `/api/coin/auth/**` needs an access token. Normal users read their own data through `/users/me` and `/wallets/me`; endpoints that accept a user ID are for admins.
+- An invalid or expired access token gives a 401 even on `/auth/refresh`, so don't send an `Authorization` header to `/auth/*`.
+- Each user, or address without a login, may send 40 requests per minute. Backend tests use `SecuredMockMvc`, which gives each instance its own limit.
+- The Android app has no login yet, so its API calls get a 401.
 - Angular's login code is in `src/app/auth`. Its route guards only choose which page to show; the backend has to protect the data.
 - Set `DEMO_USER_PASSWORD` to log in as `admin@example.com` or `user2@example.com`. Set `JWT_SECRET` to keep the signing key between restarts.
 - Changing an API response affects both the Angular models in `src/app/model` and the Android classes in `network/data`.

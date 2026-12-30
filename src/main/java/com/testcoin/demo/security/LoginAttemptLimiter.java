@@ -5,8 +5,6 @@ import org.springframework.stereotype.Component;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 /**
  * Limits login attempts in two ways: per email and client address, so that an attacker can't lock the
@@ -22,8 +20,8 @@ public class LoginAttemptLimiter {
 
     private final Clock clock;
     // Separate counters, so that made-up emails can't push an address out.
-    private final Counter byEmail = new Counter(MAX_PER_EMAIL);
-    private final Counter byAddress = new Counter(MAX_PER_ADDRESS);
+    private final FixedWindowCounter byEmail = new FixedWindowCounter(MAX_PER_EMAIL, WINDOW);
+    private final FixedWindowCounter byAddress = new FixedWindowCounter(MAX_PER_ADDRESS, WINDOW);
 
     public LoginAttemptLimiter() {
         this(Clock.systemUTC());
@@ -53,47 +51,5 @@ public class LoginAttemptLimiter {
 
     private static String emailKey(String email, String clientAddress) {
         return clientAddress + "|" + email;
-    }
-
-    private record Attempts(int count, Instant windowEnd) {
-    }
-
-    private static final class Counter {
-        private static final int MAX_KEYS = 10_000;
-
-        private final int limit;
-        private final Map<String, Attempts> attemptsByKey = new LinkedHashMap<>() {
-            @Override
-            protected boolean removeEldestEntry(Map.Entry<String, Attempts> eldest) {
-                return size() > MAX_KEYS;
-            }
-        };
-
-        private Counter(int limit) {
-            this.limit = limit;
-        }
-
-        private boolean isFull(String key, Instant now) {
-            Attempts attempts = attemptsByKey.get(key);
-            if (attempts != null && !now.isBefore(attempts.windowEnd())) {
-                attemptsByKey.remove(key);
-                return false;
-            }
-            return attempts != null && attempts.count() >= limit;
-        }
-
-        private void add(String key, Instant now) {
-            attemptsByKey.merge(key, new Attempts(1, now.plus(WINDOW)),
-                    (current, first) -> new Attempts(current.count() + 1, current.windowEnd()));
-        }
-
-        private void takeBack(String key) {
-            attemptsByKey.computeIfPresent(key, (k, current) ->
-                    current.count() <= 1 ? null : new Attempts(current.count() - 1, current.windowEnd()));
-        }
-
-        private void clear(String key) {
-            attemptsByKey.remove(key);
-        }
     }
 }
