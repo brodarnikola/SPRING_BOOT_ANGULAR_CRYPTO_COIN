@@ -17,15 +17,24 @@ These apply to new code and to code you are already changing. Some existing clas
 
 - Use constructor injection with `private final` fields. Don't use `@Autowired` on fields, except in test classes.
 
-## 3. API responses
+## 3. DTOs
 
 - Return DTO records from `model/response`, never JPA entities, including inside a `Page` or another DTO.
 - Keep JSON field names unchanged when replacing an entity with a DTO, because the Angular and Android apps depend on them.
+- Accept request DTO records from `model/request`, never entities, so a client can't set fields such as `id`.
 
 ## 4. Input
 
 - Use typed parameters, such as `LocalDate` instead of `String` for dates.
-- Validate input at the controller. Limit page size to 100 and reject a start date after the end date.
+- Never trust the client. Validate every request on the backend, even if Angular or Android already checks it.
+- Mark request bodies `@Valid @RequestBody` and put Jakarta Validation constraints on the DTO fields:
+  - `@NotBlank` for required text, `@NotNull` for other required values, `@NotEmpty` for collections.
+  - `@Size` for a maximum length on all text, `@Min`/`@Max`/`@Positive` for numbers, `@Email` and `@Pattern` for formats.
+  - `@Valid` on nested DTOs, otherwise their constraints are not checked.
+- Use `@NotNull`, not `@NonNull`: `@NonNull` (Lombok, Spring) is not a validation constraint.
+- Put constraints such as `@Min` directly on path and query parameters. Check rules that span several fields, such as a date range, in code.
+- Limit page size to 100 and reject a start date after the end date.
+- These annotations need `spring-boot-starter-validation`. Without it they are not enforced.
 
 ## 5. Errors
 
@@ -51,4 +60,10 @@ These apply to new code and to code you are already changing. Some existing clas
 ## 9. Security
 
 - New endpoints require authentication unless the user explicitly says they are public.
+- Use method-level security: `@EnableMethodSecurity` on `SecurityConfig` and `@PreAuthorize` on the methods to protect. Keep the URL rules in `SecurityConfig` as well.
+- Check ownership, not only the role: a user may read only their own wallets. Take the user's identity from the login, never from a request parameter such as `idUser`.
+- `ApiExceptionHandler` must not turn `AccessDeniedException` or `AuthenticationException` into a 500. Rethrow them so Spring Security returns 401 or 403.
+- Store passwords only as BCrypt hashes. Declare one `PasswordEncoder` bean that returns `new BCryptPasswordEncoder()`, call `encode` before saving and `matches` to check. Never compare hashes with `equals`, because each hash has its own salt.
+- Never log a password or return it, or its hash, in a response. BCrypt uses at most 72 bytes, so reject longer passwords.
+- Test each protected endpoint without a login (401), with the wrong user or role (403) and with the right one.
 - `SecurityConfig` currently permits every request and there is no login, so any new endpoint is public. Until that changes, tell the user this when adding an endpoint.

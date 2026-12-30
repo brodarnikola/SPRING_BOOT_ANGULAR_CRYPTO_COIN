@@ -13,6 +13,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 import java.time.LocalDate;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -45,6 +46,9 @@ class ApiInputValidationTest {
             "/exchange-rates-paginated?dateFrom=2026-01-01&dateTo=2026-01-31&page=0&size=101",
             "/exchange-rates-paginated?dateFrom=2026-01-01&dateTo=2026-01-31&page=2147483647&size=100",
             "/users/abc",
+            "/users/0",
+            "/wallets?idUser=-1",
+            "/wallets/details?idUser=0",
             "/wallets?idUser=abc",
             "/wallets/details"
     })
@@ -54,6 +58,15 @@ class ApiInputValidationTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.detail").isNotEmpty());
+    }
+
+    @Test
+    void errorNamesTheInvalidParameter() throws Exception {
+        mockMvc.perform(get("/api/coin/exchange-rates-paginated")
+                        .param("dateFrom", "2026-01-01").param("dateTo", "2026-01-31")
+                        .param("page", "0").param("size", "101"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value(containsString("size must be")));
     }
 
     @Test
