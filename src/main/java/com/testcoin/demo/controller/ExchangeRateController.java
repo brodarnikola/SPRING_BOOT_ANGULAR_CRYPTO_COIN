@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -32,6 +33,7 @@ public class ExchangeRateController {
         exchangeRateService = exchangeRateServiceParam;
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/exchange-rates")
     public ResponseEntity<List<ExchangeRateResponse>> getExchangeRates(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
@@ -42,6 +44,7 @@ public class ExchangeRateController {
         return ResponseEntity.ok(exchangeRates);
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/exchange-rates-paginated")
     public ResponseEntity<Page<ExchangeRateResponse>> getPaginatedExchangeRates(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,

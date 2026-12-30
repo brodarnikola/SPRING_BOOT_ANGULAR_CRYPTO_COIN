@@ -327,7 +327,7 @@
     @if (currentUser.isAdmin) {
       <a routerLink="/">Users</a>
     } @else {
-      <a [routerLink]="['/user-info', currentUser.id]">My wallet</a>
+      <a routerLink="/my-wallet">My wallet</a>
     }
     <a routerLink="/exchange-rates">Exchange rates</a>
     <button type="button" (click)="logout()">Log out</button>

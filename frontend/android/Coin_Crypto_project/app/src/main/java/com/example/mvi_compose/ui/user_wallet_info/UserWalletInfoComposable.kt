@@ -36,7 +36,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun UserWalletInfoScreen(
     viewModel: UserWalletViewModel,
-    userId: Long
+    userId: Long? // Null for the logged-in user
 ) {
 
     Log.d("USER_ID", "UserWalletInfoScreen: $userId")
@@ -63,7 +63,7 @@ fun UserWalletInfoScreen(
             LoadingScreen()
         } else if (userWalletState.error.isNotEmpty()) {
             ErrorScreen(error = userWalletState.error)
-        } else if (userWalletState.walletList.isNotEmpty()) {
+        } else if (userWalletState.user.id != 0) {
             ConstraintLayout(modifier = Modifier.fillMaxSize()) {
 
                 val (welcomeText, userInfo, walletInfo, spacer, userList) = createRefs()
@@ -140,9 +140,8 @@ fun UserWalletInfoScreen(
                             color = TextBlackColor
                         )
 
-                        if (userWalletState.walletInfo.lastPurchase.countTimeStamp.isNotEmpty()) {
-                            val formattedDate =
-                                formatDateTime(userWalletState.walletInfo.lastPurchase.countTimeStamp)
+                        userWalletState.walletInfo.lastPurchase?.let { lastPurchase ->
+                            val formattedDate = formatDateTime(lastPurchase.countTimeStamp)
                             Text(
                                 text = "Last Purchase: $formattedDate",
                                 style = MaterialTheme.typography.bodyMedium,

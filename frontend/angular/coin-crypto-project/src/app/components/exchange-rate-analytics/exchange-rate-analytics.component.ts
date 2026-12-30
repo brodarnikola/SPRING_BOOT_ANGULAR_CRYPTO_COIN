@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms'; 
 import { ColorUtils } from '../../util/color-utils';
 import { Page } from '../../model/page';
+import { errorMessage } from '../../auth/error-message';
 
 @Component({
   selector: 'app-exchange-rate-analytics',
@@ -31,6 +32,7 @@ export class ExchangeRateAnalyticsComponent implements OnInit {
   totalPages: number = 0;
   pageSize: number = 30;
   pageInput: number = 1;
+  error: string = '';
  
   constructor( private exchangeRateService: ExchangeRateService) { }
 
@@ -49,13 +51,14 @@ export class ExchangeRateAnalyticsComponent implements OnInit {
     this.exchangeRateService.getPaginatedExchangeRates(this.dateFrom, this.dateTo, this.currentPage - 1, this.pageSize)
       .subscribe(
         (page: Page<ExchangeRate>) => {
+          this.error = '';
           this.exchangeRates = page.content; 
           this.filteredExchangeRates = page.content;
           this.totalPages = page.totalPages;
           this.pageInput = this.currentPage;
           this.calculateMedians();
         },
-        (error) => console.error('Error fetching paginated exchange rates', error)
+        (error) => this.error = errorMessage(error)
       );
   } 
 

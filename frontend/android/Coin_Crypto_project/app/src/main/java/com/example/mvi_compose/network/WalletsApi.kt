@@ -13,6 +13,12 @@ import javax.inject.Singleton
 @Singleton
 interface WalletsApi {
 
+    @GET("wallets/me")
+    suspend fun getCurrentUserWallets(): Response<List<WalletResponse>>
+
+    @GET("wallets/me/details")
+    suspend fun getCurrentUserWalletInfo(): Response<WalletDetailsResponse>
+
     @GET("wallets")
     suspend fun getWallets(@Query("idUser") idUser: Int): Response<List<WalletResponse>>
 

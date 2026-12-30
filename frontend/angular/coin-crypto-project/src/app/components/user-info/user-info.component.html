@@ -34,5 +34,5 @@
 
   </div>
   <div *ngIf="!user">
-    <p>Loading user information...</p>
+    <p role="alert">{{ error || 'Loading user information...' }}</p>
   </div>

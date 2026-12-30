@@ -9,7 +9,6 @@ import com.testcoin.demo.repository.TUserRepository;
 import com.testcoin.demo.security.AuthProperties;
 import com.testcoin.demo.security.JwtConfig;
 import com.testcoin.demo.service.AuthService;
-import jakarta.servlet.Filter;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,7 +34,6 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.time.Duration;
@@ -88,9 +86,7 @@ class AuthControllerTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(context)
-                .addFilters(context.getBean("springSecurityFilterChain", Filter.class))
-                .build();
+        mockMvc = SecuredMockMvc.anonymous(context);
         email = UUID.randomUUID() + "@example.com";
     }
 
@@ -398,7 +394,7 @@ class AuthControllerTest {
     }
 
     private void assertAccessTokenStatus(String token, int expected) throws Exception {
-        mockMvc.perform(get("/api/coin/users").header("Authorization", "Bearer " + token))
+        mockMvc.perform(get("/api/coin/exchange-rates?dateFrom=2026-01-01&dateTo=2026-01-02").header("Authorization", "Bearer " + token))
                 .andExpect(status().is(expected));
     }
 
@@ -418,7 +414,8 @@ class AuthControllerTest {
     private ResultActions login(String address, String password, String clientAddress) throws Exception {
         return mockMvc.perform(post(AUTH + "/login")
                 .with(request -> {
-                    request.setRemoteAddr(clientAddress);
+                    // Unique per test, so tests don't use up each other's limits
+                    request.setRemoteAddr(clientAddress + "-" + email);
                     return request;
                 })
                 .contentType(MediaType.APPLICATION_JSON)

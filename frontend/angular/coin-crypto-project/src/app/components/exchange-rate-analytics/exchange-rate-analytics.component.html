@@ -1,5 +1,6 @@
 <div class="exchange-rate">
     <h2>Exchange Rate Analytics</h2>
+    <p role="alert">{{ error }}</p>
     <label for="dateFrom">From:</label>
     <input type="date" id="dateFrom" [(ngModel)]="dateFrom" (change)="onDateChange()">
     <label for="dateTo">To:</label>

@@ -6,6 +6,7 @@
 
 <div class="user-list">
     <h2>User List</h2> 
+    <p role="alert">{{ error }}</p>
   
     <div *ngFor="let user of users" (click)="goToUserDetail(user.id)" class="user-card">
       <p class="user-city">

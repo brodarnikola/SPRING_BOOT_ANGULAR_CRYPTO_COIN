@@ -15,7 +15,7 @@ suspend fun <T : Any> handleNetworkRequest(
     return try {
         val response: Response<T> = apiCall.invoke()
 
-        if (response.isSuccessful && response.code() == 200 && response.body() != null) {
+        if (response.isSuccessful && response.body() != null) {
             NetworkResult.Success(response.body()!!)
         } else {
             val errorBody = response.errorBody()?.string()
@@ -30,7 +30,7 @@ suspend fun <T : Any> handleNetworkRequest(
             }
             NetworkResult.Error(
                 code = response.code(),
-                message = response.message(),
+                message = apiError?.detail ?: "The request failed (${response.code()}). Please try again.",
                 apiError = apiError
             )
         }

@@ -21,9 +21,9 @@ class WalletsRepoImpl @Inject constructor(
     @IODispatcher private val ioDispatcher: CoroutineDispatcher
 ) : WalletRepo {
 
-    override suspend fun getWallets(userId: Int): NetworkResult<List<WalletResponse>> = withContext(ioDispatcher) {
+    override suspend fun getWallets(userId: Int?): NetworkResult<List<WalletResponse>> = withContext(ioDispatcher) {
         val networkResult = handleNetworkRequest(
-            apiCall = { walletsApi.getWallets(userId) },
+            apiCall = { if (userId == null) walletsApi.getCurrentUserWallets() else walletsApi.getWallets(userId) },
             moshi = moshi
         )
 
@@ -34,10 +34,13 @@ class WalletsRepoImpl @Inject constructor(
         return@withContext networkResult
     }
 
-    override suspend fun getWalletInfoByUserId(userId: Int): NetworkResult<WalletDetailsResponse> = withContext(ioDispatcher) {
+    override suspend fun getWalletInfoByUserId(userId: Int?): NetworkResult<WalletDetailsResponse> = withContext(ioDispatcher) {
 
         val networkResult = handleNetworkRequest(
-            apiCall = { walletsApi.getWalletInfoByUserId(userId) },
+            apiCall = {
+                if (userId == null) walletsApi.getCurrentUserWalletInfo()
+                else walletsApi.getWalletInfoByUserId(userId)
+            },
             moshi = moshi
         )
 
