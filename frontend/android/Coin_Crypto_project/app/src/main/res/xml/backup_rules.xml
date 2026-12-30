@@ -6,8 +6,6 @@
    See https://developer.android.com/about/versions/12/backup-restore
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <!-- The login session can't be decrypted on another device -->
+    <exclude domain="sharedpref" path="session.xml"/>
 </full-backup-content>

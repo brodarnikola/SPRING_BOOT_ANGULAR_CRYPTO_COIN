@@ -14,12 +14,16 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
@@ -27,6 +31,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
+import com.example.mvi_compose.auth.LoginState
+import com.example.mvi_compose.ui.auth.AuthEvents
+import com.example.mvi_compose.ui.auth.AuthScreen
+import com.example.mvi_compose.ui.auth.AuthViewModel
 import com.example.mvi_compose.ui.exchange_rates.ExchangeRatesScreen
 import com.example.mvi_compose.ui.user_wallet_info.UserWalletInfoScreen
 import com.example.mvi_compose.ui.users.UsersScreen
@@ -45,6 +53,9 @@ fun MainComposeApp(
 ) {
     val appState = rememberMainAppState()
 
+    val authViewModel: AuthViewModel = hiltViewModel()
+    val loginState by authViewModel.loginState.collectAsStateWithLifecycle()
+
     val navBackStackEntry =
         appState.navController.currentBackStackEntryAsState() // navController.currentBackStackEntryAsState()
 
@@ -54,13 +65,32 @@ fun MainComposeApp(
         color = MaterialTheme.colorScheme.background
     ) {
 
-        Scaffold()
+        Scaffold(
+            topBar = {
+                if (loginState != LoginState.LOGGED_OUT) {
+                    LoggedInTopBar(
+                        showExchangeRatesLink = navBackStackEntry.value?.destination?.route == MainDestinations.MY_WALLET,
+                        onExchangeRatesClick = { appState.navigateToExchangeRates(MainDestinations.EXCHANGE_RATES) },
+                        onLogoutClick = { authViewModel.onEvent(AuthEvents.Logout) }
+                    )
+                }
+            }
+        )
         { paddingValues ->
             NavHost(
                 navController = appState.navController,
-                startDestination = MainDestinations.HOME,
+                // Changing the start destination also closes all open screens, so nothing of the
+                // previous user stays open after logging out
+                startDestination = when (loginState) {
+                    LoginState.LOGGED_OUT -> MainDestinations.LOGIN
+                    LoginState.USER -> MainDestinations.MY_WALLET
+                    LoginState.ADMIN -> MainDestinations.HOME
+                },
                 modifier = Modifier.padding(paddingValues)
             ) {
+                composable(MainDestinations.LOGIN) {
+                    AuthScreen(viewModel = authViewModel)
+                }
                 mainNavGraph(
                     navBackStackEntry = navBackStackEntry,
                     goToExchangeRates = { route ->
@@ -76,6 +106,24 @@ fun MainComposeApp(
             }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LoggedInTopBar(
+    showExchangeRatesLink: Boolean,
+    onExchangeRatesClick: () -> Unit,
+    onLogoutClick: () -> Unit
+) {
+    TopAppBar(
+        title = { Text("Coin crypto") },
+        actions = {
+            if (showExchangeRatesLink) {
+                TextButton(onClick = onExchangeRatesClick) { Text("Exchange rates") }
+            }
+            TextButton(onClick = onLogoutClick) { Text("Log out") }
+        }
+    )
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -96,6 +144,10 @@ fun NavGraphBuilder.mainNavGraph(
                     goToUserWalletInfo(MainDestinations.USER_WALLET_INFO, userId)
                 }
             })
+    }
+
+    composable(MainDestinations.MY_WALLET) {
+        UserWalletInfoScreen(viewModel = hiltViewModel(), userId = null)
     }
 
     composable(MainDestinations.EXCHANGE_RATES) {

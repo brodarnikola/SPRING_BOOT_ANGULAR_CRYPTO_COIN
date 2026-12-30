@@ -85,7 +85,7 @@ class UserWalletViewModel @Inject constructor(
 
             is UserWalletEvents.FetchWalletDetailsByUserId -> {
                 viewModelScope.launch(Dispatchers.IO) {
-                    when (val result = walletRepo.getWalletInfoByUserId(event.userId.toInt())) {
+                    when (val result = walletRepo.getWalletInfoByUserId(event.userId?.toInt())) {
 
                         is NetworkResult.Error -> {
                             Log.d("coin_crypto", "apiError is: ${result.apiError}")
@@ -128,7 +128,7 @@ class UserWalletViewModel @Inject constructor(
 
             is UserWalletEvents.FetchWalletDetails -> {
                 viewModelScope.launch(Dispatchers.IO) {
-                    when (val result = walletRepo.getWallets(event.userId.toInt())) {
+                    when (val result = walletRepo.getWallets(event.userId?.toInt())) {
 
                         is NetworkResult.Error -> {
                             Log.d("coin_crypto", "apiError is: ${result.apiError}")
@@ -173,10 +173,11 @@ class UserWalletViewModel @Inject constructor(
     }
 }
 
+/** A null userId means the logged-in user. */
 sealed class UserWalletEvents {
-    class FetchUserById(val userId: Long) : UserWalletEvents()
-    class FetchWalletDetails(val userId: Long) : UserWalletEvents()
-    class FetchWalletDetailsByUserId(val userId: Long) : UserWalletEvents()
+    class FetchUserById(val userId: Long?) : UserWalletEvents()
+    class FetchWalletDetails(val userId: Long?) : UserWalletEvents()
+    class FetchWalletDetailsByUserId(val userId: Long?) : UserWalletEvents()
 }
 
 data class UserWalletState(
@@ -185,7 +186,7 @@ data class UserWalletState(
     val walletInfo: WalletDetailsResponse = WalletDetailsResponse(
         listOf(),
         0,
-        WalletResponse(0, 0, "", "")
+        null
     ),
 
     val walletList: MutableList<WalletResponse> = mutableListOf(),

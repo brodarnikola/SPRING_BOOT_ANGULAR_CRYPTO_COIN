@@ -8,8 +8,7 @@ import java.time.format.DateTimeFormatter
 
 @RequiresApi(Build.VERSION_CODES.O)
 fun formatDateTime(dateTime: String): String {
-    val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSS")
-    val parsedDateTime = LocalDateTime.parse(dateTime, formatter)
+    val parsedDateTime = LocalDateTime.parse(dateTime) // Accepts any number of decimals
     val outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
     return parsedDateTime.format(outputFormatter)
 }

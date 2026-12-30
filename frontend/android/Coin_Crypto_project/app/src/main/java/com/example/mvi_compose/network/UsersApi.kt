@@ -12,6 +12,9 @@ interface UsersApi {
     @GET("users")
     suspend fun getUsers(): Response<List<UserResponse>>
 
+    @GET("users/me")
+    suspend fun getCurrentUser(): Response<UserResponse>
+
     @GET("users/{id}")
     suspend fun getUserById(@Path("id") id: Long): Response<UserResponse>
 }

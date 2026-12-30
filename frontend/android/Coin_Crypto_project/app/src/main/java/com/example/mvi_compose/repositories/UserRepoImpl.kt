@@ -35,11 +35,11 @@ class UserRepoImpl @Inject constructor(
         return@withContext networkResult
     }
 
-    override suspend fun getUserById(userId: Long): NetworkResult<UserResponse> = withContext(ioDispatcher) {
+    override suspend fun getUserById(userId: Long?): NetworkResult<UserResponse> = withContext(ioDispatcher) {
 
         Log.d(REST_API_CALL,"start popular coin crypto")
         val networkResult = handleNetworkRequest(
-            apiCall = { usersApi.getUserById(userId) },
+            apiCall = { if (userId == null) usersApi.getCurrentUser() else usersApi.getUserById(userId) },
             moshi = moshi
         )
 

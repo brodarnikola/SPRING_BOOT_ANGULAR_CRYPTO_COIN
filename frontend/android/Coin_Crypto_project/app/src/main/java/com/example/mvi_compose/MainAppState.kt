@@ -8,7 +8,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 
 object MainDestinations {
+    const val LOGIN = "Login"
     const val HOME = "Home"
+    const val MY_WALLET = "MyWallet"
     const val EXCHANGE_RATES = "ExchangeRates"
     const val USER_WALLET_INFO = "UserWalletInfo"
 }

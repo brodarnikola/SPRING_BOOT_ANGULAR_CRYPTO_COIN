@@ -1,7 +1,10 @@
 package com.example.mvi_compose.general.utils
 
 import com.example.mvi_compose.BuildConfig
-import com.example.mvi_compose.di.MovieNetwork
+import com.example.mvi_compose.auth.AccessTokenHandler
+import com.example.mvi_compose.auth.KeystoreSessionStorage
+import com.example.mvi_compose.auth.SessionStorage
+import com.example.mvi_compose.network.AuthApi
 import com.example.mvi_compose.network.ExchangeRatesApi
 import com.example.mvi_compose.network.UsersApi
 import com.example.mvi_compose.network.WalletsApi
@@ -31,14 +34,35 @@ class NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient() = if (BuildConfig.DEBUG) {
-        val loggingInterceptor = HttpLoggingInterceptor().also { it.setLevel(HttpLoggingInterceptor.Level.BODY) }
-        OkHttpClient.Builder()
-            .addInterceptor(loggingInterceptor)
+    fun provideOkHttpClient(accessTokenHandler: AccessTokenHandler): OkHttpClient =
+        clientBuilder(HttpLoggingInterceptor.Level.BODY)
+            .addInterceptor(accessTokenHandler)
+            .authenticator(accessTokenHandler)
             .build()
-    } else OkHttpClient
-        .Builder()
-        .build()
+
+    /**
+     * Has its own client, because login requests must not carry an access token. It never logs
+     * headers or bodies, because they contain passwords and tokens.
+     */
+    @Provides
+    @Singleton
+    fun provideAuthApi(): AuthApi =
+        retrofit(clientBuilder(HttpLoggingInterceptor.Level.BASIC).build()).create(AuthApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideSessionStorage(storage: KeystoreSessionStorage): SessionStorage = storage
+
+    private fun clientBuilder(debugLogLevel: HttpLoggingInterceptor.Level): OkHttpClient.Builder {
+        val builder = OkHttpClient.Builder()
+        if (BuildConfig.DEBUG) {
+            builder.addInterceptor(HttpLoggingInterceptor().apply {
+                setLevel(debugLogLevel)
+                redactHeader("Authorization")
+            })
+        }
+        return builder
+    }
 
     @Provides
     @Singleton
@@ -53,7 +77,9 @@ class NetworkModule {
     @Singleton
     fun provideRetrofit(
          okHttpClient: OkHttpClient
-    ): Retrofit =
+    ): Retrofit = retrofit(okHttpClient)
+
+    private fun retrofit(okHttpClient: OkHttpClient): Retrofit =
         Retrofit.Builder()
             .addConverterFactory(GsonConverterFactory.create())
             .baseUrl(AppConstants.BASE_URL)
