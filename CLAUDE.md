@@ -26,7 +26,7 @@ From `frontend/angular/coin-crypto-project`:
 ## Things to know
 
 - All data is random and regenerated at startup by `InitialCoinImport`. Never assert on specific names or rates.
-- Seeding runs in an executor that discards exceptions, so a failed import leaves an empty table with no log entry.
+- A failed seeding task is logged but does not stop startup, so check the log if a table is empty.
 - Spring `page` parameters start at 0; page numbers shown to users start at 1.
 - `src/main.ts` bootstraps the web app and holds its providers. `app.module.ts` and `app.config.ts` are unused.
 - The API has no authentication: `SecurityConfig` permits every request.

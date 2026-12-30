@@ -35,6 +35,6 @@ public class ExchangeRateService {
         LocalDate startDate = LocalDate.parse(dateFrom);
         LocalDate endDate = LocalDate.parse(dateTo);
 
-        return tExchangeRateRepository.findAllByExcRateDateBetween(startDate, endDate, pageable);
+        return tExchangeRateRepository.findAllByExcRateDateBetweenOrderByExcRateDateDesc(startDate, endDate, pageable);
     }
 }

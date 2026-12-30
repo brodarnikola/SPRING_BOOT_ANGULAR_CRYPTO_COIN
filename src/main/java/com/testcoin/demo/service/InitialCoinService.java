@@ -16,9 +16,8 @@ public class InitialCoinService {
 
     private final Faker faker = new Faker();
 
-    public TUser getUser(int id) {
+    public TUser getUser() {
         TUser user = new TUser();
-        user.setId(id);
         user.setFullName(faker.name().fullName());
         user.setAddress(faker.address().fullAddress());
         user.setPostal(faker.address().zipCode());

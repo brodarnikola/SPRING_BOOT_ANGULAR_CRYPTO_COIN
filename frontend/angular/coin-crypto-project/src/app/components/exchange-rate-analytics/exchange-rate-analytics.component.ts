@@ -45,12 +45,13 @@ export class ExchangeRateAnalyticsComponent implements OnInit {
   }
 
   fetchPaginatedExchangeRates(): void {
-    this.exchangeRateService.getPaginatedExchangeRates(this.dateFrom, this.dateTo, this.currentPage, this.pageSize)
+    // The API counts pages from 0, the UI from 1.
+    this.exchangeRateService.getPaginatedExchangeRates(this.dateFrom, this.dateTo, this.currentPage - 1, this.pageSize)
       .subscribe(
         (page: Page<ExchangeRate>) => {
           this.exchangeRates = page.content; 
           this.filteredExchangeRates = page.content;
-          this.totalPages = page.totalPages - 1;
+          this.totalPages = page.totalPages;
           this.pageInput = this.currentPage;
           this.calculateMedians();
         },
@@ -65,7 +66,7 @@ export class ExchangeRateAnalyticsComponent implements OnInit {
   }
 
   goToLastPage(): void {
-    this.currentPage = this.totalPages;
+    this.currentPage = Math.max(1, this.totalPages);
     this.pageInput = this.currentPage; 
     this.fetchPaginatedExchangeRates();
   }

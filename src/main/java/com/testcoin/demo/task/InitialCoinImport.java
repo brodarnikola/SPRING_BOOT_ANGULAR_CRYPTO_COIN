@@ -68,6 +68,8 @@ public class InitialCoinImport implements Runnable {
             executor.submit(() -> {
                 try {
                     task.run();
+                } catch (RuntimeException e) {
+                    log.error("Initial data import task failed", e);
                 } finally {
                     latch.countDown(); // Decrement latch count when the task is done
                 }
@@ -88,7 +90,7 @@ public class InitialCoinImport implements Runnable {
 
     private void generateUsers() {
         for (int i = 0; i < 3; i++) { // Generate 100 users
-            TUser user = initialCoinService.getUser(i + 1);
+            TUser user = initialCoinService.getUser();
             tUserRepository.save(user);
         }
     }
