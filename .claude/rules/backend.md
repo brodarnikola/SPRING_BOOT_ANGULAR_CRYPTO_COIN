@@ -34,11 +34,10 @@ These apply to new code and to code you are already changing. Some existing clas
 - Use `@NotNull`, not `@NonNull`: `@NonNull` (Lombok, Spring) is not a validation constraint.
 - Put constraints such as `@Min` directly on path and query parameters. Check rules that span several fields, such as a date range, in code.
 - Limit page size to 100 and reject a start date after the end date.
-- These annotations need `spring-boot-starter-validation`. Without it they are not enforced.
 
 ## 5. Errors
 
-- Handle API errors in one `@RestControllerAdvice` that returns `ProblemDetail`. Create it when first needed.
+- Handle API errors in `ApiExceptionHandler`, which returns `ProblemDetail`. Don't add a second `@RestControllerAdvice`.
 - Never swallow an exception: handle it, rethrow it, or log it with its stack trace.
 - Don't expose stack traces or internal messages in responses.
 

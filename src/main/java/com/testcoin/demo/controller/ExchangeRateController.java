@@ -1,7 +1,9 @@
 package com.testcoin.demo.controller;
 
-import com.testcoin.demo.model.TExchangeRate;
+import com.testcoin.demo.model.response.ExchangeRateResponse;
 import com.testcoin.demo.service.ExchangeRateService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -15,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
-import java.util.Set;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/coin")
@@ -31,27 +33,27 @@ public class ExchangeRateController {
     }
 
     @GetMapping("/exchange-rates")
-    public ResponseEntity<Set<TExchangeRate>> getExchangeRates(
+    public ResponseEntity<List<ExchangeRateResponse>> getExchangeRates(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo) {
 
         validateDateRange(dateFrom, dateTo);
-        Set<TExchangeRate> exchangeRates = exchangeRateService.getExchangeRates(dateFrom, dateTo);
+        List<ExchangeRateResponse> exchangeRates = exchangeRateService.getExchangeRates(dateFrom, dateTo);
         return ResponseEntity.ok(exchangeRates);
     }
 
     @GetMapping("/exchange-rates-paginated")
-    public ResponseEntity<Page<TExchangeRate>> getPaginatedExchangeRates(
+    public ResponseEntity<Page<ExchangeRateResponse>> getPaginatedExchangeRates(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo,
-            @RequestParam int page,
-            @RequestParam int size) {
+            @RequestParam @Min(0) int page,
+            @RequestParam @Min(1) @Max(MAX_PAGE_SIZE) int size) {
 
         validateDateRange(dateFrom, dateTo);
-        validatePage(page, size);
+        validateOffset(page, size);
 
         Pageable pageable = PageRequest.of(page, size);
-        Page<TExchangeRate> paginatedRates = exchangeRateService.getPaginatedExchangeRates(dateFrom, dateTo, pageable);
+        Page<ExchangeRateResponse> paginatedRates = exchangeRateService.getPaginatedExchangeRates(dateFrom, dateTo, pageable);
         return ResponseEntity.ok(paginatedRates);
     }
 
@@ -61,12 +63,9 @@ public class ExchangeRateController {
         }
     }
 
-    private static void validatePage(int page, int size) {
-        if (size < 1 || size > MAX_PAGE_SIZE) {
-            throw badRequest("size must be between 1 and " + MAX_PAGE_SIZE + ".");
-        }
+    private static void validateOffset(int page, int size) {
         // The database offset (page * size) has to fit in an int.
-        if (page < 0 || (long) page * size > Integer.MAX_VALUE) {
+        if ((long) page * size > Integer.MAX_VALUE) {
             throw badRequest("page is out of range.");
         }
     }

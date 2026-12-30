@@ -1,6 +1,6 @@
 package com.testcoin.demo.service;
 
-import com.testcoin.demo.model.TExchangeRate;
+import com.testcoin.demo.model.response.ExchangeRateResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,7 +27,7 @@ class ExchangeRateServiceTest {
         List<LocalDate> dates = new ArrayList<>();
         for (int page = 0; page < 2; page++) {
             exchangeRateService.getPaginatedExchangeRates(from, to, PageRequest.of(page, 30))
-                    .map(TExchangeRate::getExcRateDate)
+                    .map(ExchangeRateResponse::excRateDate)
                     .forEach(dates::add);
         }
 
