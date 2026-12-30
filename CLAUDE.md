@@ -34,7 +34,7 @@ From `frontend/angular/coin-crypto-project`:
 
 ## Working rules
 
-- Put business logic in `service`, not in controllers. Use constructor injection in new code.
+- Follow `.claude/rules/backend.md` for all Java code.
 - Add or update tests with each behaviour change, and run the tests for the side you changed before finishing.
 - Keep API keys in environment variables on the backend. Never put them in Angular, Android or committed files.
 - Ask before adding a dependency.
